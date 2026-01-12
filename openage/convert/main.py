@@ -47,7 +47,7 @@ def convert_assets(
     This method prepares srcdir and targetdir to allow a pleasant, unified
     conversion experience, then passes them to .driver.convert().
     """
-    converted_path = assets / "converted")
+    converted_path = assets / "converted"
     converted_path.mkdirs()
     targetdir = DirectoryCreator(converted_path).root
 

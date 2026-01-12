@@ -1,0 +1,7 @@
+# openage Sprite Player 依赖
+
+# 实时播放动画（推荐）
+pygame>=2.0.0
+
+# 生成 GIF 动画（可选）
+Pillow>=9.0.0
