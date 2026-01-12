@@ -9,6 +9,8 @@
 #include <nyan/nyan.h>
 
 #include "coord/phys.h"
+#include "log/log.h"
+#include "log/message.h"
 #include "gamestate/component/internal/activity.h"
 #include "gamestate/component/internal/command_queue.h"
 #include "gamestate/component/internal/ownership.h"
@@ -154,6 +156,7 @@ void SpawnEntityHandler::invoke(openage::event::EventLoop & /* loop */,
                                 const std::shared_ptr<openage::event::State> &state,
                                 const time::time_t &time,
                                 const param_map &params) {
+	log::log(MSG(info) << "Spawning entity at time " << time);
 	auto gstate = std::dynamic_pointer_cast<gamestate::GameState>(state);
 
 	// Check if spawn position is on the map
@@ -217,6 +220,7 @@ void SpawnEntityHandler::invoke(openage::event::EventLoop & /* loop */,
 time::time_t SpawnEntityHandler::predict_invoke_time(const std::shared_ptr<openage::event::EventEntity> & /* target */,
                                                      const std::shared_ptr<openage::event::State> & /* state */,
                                                      const time::time_t &at) {
+	log::log(MSG(dbg) << "SpawnEntityHandler::predict_invoke_time called, scheduling at " << at);
 	return at;
 }
 

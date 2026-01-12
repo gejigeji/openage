@@ -2,6 +2,10 @@
 
 #include "window.h"
 
+#include <chrono>
+#include <thread>
+
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QOpenGLContext>
 #include <QQuickWindow>
@@ -9,6 +13,7 @@
 
 #include "error/error.h"
 #include "log/log.h"
+#include "log/message.h"
 
 #include "renderer/opengl/context.h"
 #include "renderer/opengl/renderer.h"
@@ -86,6 +91,18 @@ GlWindow::GlWindow(const std::string &title,
 	this->window->show();
 	this->window->raise();
 	this->window->requestActivate();
+
+	// Wait for window to be exposed (necessary on macOS)
+	// Process Qt events until the window is exposed
+	int wait_count = 0;
+	while (!this->window->isExposed() && wait_count < 1000) {
+		QCoreApplication::processEvents();
+		if (!this->window->isExposed()) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		}
+		wait_count++;
+	}
+
 	log::log(MSG(info) << "Created Qt window with OpenGL context.");
 
 	// Scaling factor if highDPI

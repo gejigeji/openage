@@ -60,6 +60,11 @@ void Controller::set_selected(const std::vector<gamestate::entity_id_t> ids) {
 bool Controller::process(const event_arguments &ev_args, const std::shared_ptr<BindingContext> &ctx) {
 	std::unique_lock lock{this->mutex};
 
+	// Debug: Log mouse button events with modifiers for diagnosing input issues
+	if (ev_args.e.get_event()->type() == QEvent::MouseButtonRelease) {
+		log::log(MSG(dbg) << "Game input: mouse release, mod=" << ev_args.e.mod_code);
+	}
+
 	if (not ctx->is_bound(ev_args.e)) {
 		return false;
 	}
@@ -122,6 +127,7 @@ void setup_defaults(const std::shared_ptr<BindingContext> &ctx,
                     const std::shared_ptr<renderer::camera::Camera> &camera) {
 	binding_func_t create_entity_event{[&](const event_arguments &args,
 	                                       const std::shared_ptr<Controller> controller) {
+		log::log(MSG(info) << "Creating entity at mouse position (Ctrl/Cmd+Click detected)");
 		auto mouse_pos = args.mouse.to_phys3(camera);
 		event::EventHandler::param_map::map_t params{
 			{"position", mouse_pos},
@@ -138,13 +144,25 @@ void setup_defaults(const std::shared_ptr<BindingContext> &ctx,
 	}};
 
 	binding_action create_entity_action{forward_action_t::SEND, create_entity_event};
+
+	// Bind CTRL+LMB (Command key on macOS, Control key on other platforms)
 	Event ev_mouse_lmb_ctrl{
 		event_class::MOUSE_BUTTON,
 		Qt::MouseButton::LeftButton,
 		Qt::KeyboardModifier::ControlModifier,
 		QEvent::MouseButtonRelease};
-
 	ctx->bind(ev_mouse_lmb_ctrl, create_entity_action);
+
+#ifdef __APPLE__
+	// On macOS, also bind Meta+LMB (Control key on Mac keyboard)
+	// This allows both Command+Click and Control+Click to work
+	Event ev_mouse_lmb_meta{
+		event_class::MOUSE_BUTTON,
+		Qt::MouseButton::LeftButton,
+		Qt::KeyboardModifier::MetaModifier,
+		QEvent::MouseButtonRelease};
+	ctx->bind(ev_mouse_lmb_meta, create_entity_action);
+#endif
 
 	binding_func_t move_entity{[&](const event_arguments &args,
 	                               const std::shared_ptr<Controller> controller) {
