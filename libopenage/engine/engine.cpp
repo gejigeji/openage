@@ -47,10 +47,10 @@ Engine::Engine(mode mode,
 	}
 
 	// spawn thread to run time loop
-	this->threads.emplace_back([&]() {
-		this->time_loop->run();
-
-		this->time_loop.reset();
+	// Use shared_ptr capture to ensure proper lifetime management
+	auto time_loop_ptr = this->time_loop;
+	this->threads.emplace_back([time_loop_ptr]() {
+		time_loop_ptr->run();
 	});
 
 #ifdef __APPLE__
@@ -60,15 +60,16 @@ Engine::Engine(mode mode,
 		this->window_settings = window_settings;
 
 		// Run simulation in a worker thread instead of main thread
-		this->threads.emplace_back([&]() {
-			this->simulation->run();
-			this->simulation.reset();
+		// Use shared_ptr capture to ensure proper lifetime management
+		auto simulation_ptr = this->simulation;
+		this->threads.emplace_back([simulation_ptr]() {
+			simulation_ptr->run();
 		});
 	}
 #else
 	// Other platforms: run presenter in a separate thread
 	if (this->run_mode == mode::FULL) {
-		this->threads.emplace_back([&]() {
+		this->threads.emplace_back([this, window_settings]() {
 			this->presenter->run(window_settings);
 
 			// Make sure that the presenter gets destructed in the same thread
@@ -91,6 +92,14 @@ void Engine::loop() {
 
 		this->presenter->run(this->window_settings);
 
+		// Stop the time loop and simulation before cleanup
+		if (this->time_loop) {
+			this->time_loop->stop();
+		}
+		if (this->simulation) {
+			this->simulation->stop();
+		}
+
 		// Make sure that the presenter gets destructed in the same thread
 		// otherwise OpenGL complains about missing contexts
 		this->presenter.reset();
@@ -99,6 +108,12 @@ void Engine::loop() {
 	else {
 		// Headless mode: run simulation on main thread as usual
 		this->simulation->run();
+
+		// Stop time loop before cleanup
+		if (this->time_loop) {
+			this->time_loop->stop();
+		}
+
 		this->simulation.reset();
 		this->running = false;
 	}
