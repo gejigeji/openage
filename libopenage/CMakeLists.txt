@@ -56,12 +56,18 @@ find_package(PNG REQUIRED)
 find_package(Opusfile REQUIRED)
 find_package(Epoxy REQUIRED)
 find_package(HarfBuzz 1.0.0 REQUIRED)
-find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+#find_package(Eigen3 3.4 REQUIRED NO_MODULE)
+include_directories(/opt/homebrew/Cellar/eigen@3/3.4.1/include)
+# 定义Eigen3_FOUND，避免项目其他逻辑报错
+set(Eigen3_FOUND TRUE)
+# 可选：声明Eigen3::Eigen目标（兼容项目中链接逻辑）
+add_library(Eigen3::Eigen INTERFACE IMPORTED)
+target_include_directories(Eigen3::Eigen INTERFACE /opt/homebrew/Cellar/eigen@3/3.4.1/include/)
 
 set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
 find_package(Threads REQUIRED)
 
-set(QT_VERSION_REQ "6.2")
+set(QT_VERSION_REQ "6.6")
 find_package(Qt6 ${QT_VERSION_REQ} REQUIRED COMPONENTS Core Quick Multimedia)
 
 if(WANT_BACKTRACE)

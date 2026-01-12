@@ -119,6 +119,17 @@ class MediaExporter:
                 )
 
             else:
+                MediaExporter._export_singlethreaded(
+                    cur_export_requests,
+                    sourcedir,
+                    exportdir,
+                    read_data_func,
+                    export_func,
+                    handle_outqueue_func,
+                    itargs,
+                    kwargs
+                )
+                '''
                 MediaExporter._export_multithreaded(
                     cur_export_requests,
                     sourcedir,
@@ -131,7 +142,7 @@ class MediaExporter:
                     args.jobs,
                     args.dll_manager,
                 )
-
+                '''
         if args.debug_info > 5:
             cachedata = {}
             for request in export_requests[MediaType.GRAPHICS]:
