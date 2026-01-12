@@ -53,7 +53,20 @@ Engine::Engine(mode mode,
 		this->time_loop.reset();
 	});
 
-	// if presenter is used, run it in a separate thread
+#ifdef __APPLE__
+	// macOS: GUI/Qt must run on the main thread (Cocoa requirement)
+	// Save window_settings for use in loop(), run simulation in worker thread
+	if (this->run_mode == mode::FULL) {
+		this->window_settings = window_settings;
+
+		// Run simulation in a worker thread instead of main thread
+		this->threads.emplace_back([&]() {
+			this->simulation->run();
+			this->simulation.reset();
+		});
+	}
+#else
+	// Other platforms: run presenter in a separate thread
 	if (this->run_mode == mode::FULL) {
 		this->threads.emplace_back([&]() {
 			this->presenter->run(window_settings);
@@ -64,13 +77,33 @@ Engine::Engine(mode mode,
 			this->running = false;
 		});
 	}
+#endif
 
 	log::log(INFO << "Using " << this->threads.size() + 1 << " threads "
 	              << "(" << std::jthread::hardware_concurrency() << " available)");
 }
 
 void Engine::loop() {
-	// Run the main game simulation loop:
+#ifdef __APPLE__
+	// macOS: Run presenter on main thread (required by Cocoa/Qt)
+	if (this->run_mode == mode::FULL) {
+		log::log(INFO << "macOS: Running presenter on main thread");
+
+		this->presenter->run(this->window_settings);
+
+		// Make sure that the presenter gets destructed in the same thread
+		// otherwise OpenGL complains about missing contexts
+		this->presenter.reset();
+		this->running = false;
+	}
+	else {
+		// Headless mode: run simulation on main thread as usual
+		this->simulation->run();
+		this->simulation.reset();
+		this->running = false;
+	}
+#else
+	// Other platforms: Run the main game simulation loop on main thread
 	this->simulation->run();
 
 	// After stopping, clean up the simulation
@@ -78,6 +111,7 @@ void Engine::loop() {
 	if (this->run_mode != mode::FULL) {
 		this->running = false;
 	}
+#endif
 }
 
 } // namespace openage::engine

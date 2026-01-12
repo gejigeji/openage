@@ -134,6 +134,13 @@ private:
 	 * Video/audio/input management. Can be nullptr in headless mode.
 	 */
 	std::shared_ptr<presenter::Presenter> presenter;
+
+#ifdef __APPLE__
+	/**
+	 * Window settings for macOS (needed for main thread GUI initialization).
+	 */
+	renderer::window_settings window_settings;
+#endif
 };
 
 } // namespace engine
