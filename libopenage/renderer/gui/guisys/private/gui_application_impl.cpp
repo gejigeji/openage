@@ -35,9 +35,9 @@ GuiApplicationImpl::~GuiApplicationImpl() {
 
 void GuiApplicationImpl::processEvents() {
 	assert(std::this_thread::get_id() == this->owner);
-#ifndef __APPLE__
+	// Note: Previously disabled on macOS because GUI was running in worker thread.
+	// Now that we run presenter on main thread (see engine.cpp), this is safe.
 	this->app.processEvents();
-#endif
 }
 
 namespace {
