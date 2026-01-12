@@ -81,7 +81,11 @@ GlWindow::GlWindow(const std::string &title,
 
 	this->window->installEventFilter(this->event_handler.get());
 
+	// Ensure window is visible and brought to front
 	this->window->setVisible(true);
+	this->window->show();
+	this->window->raise();
+	this->window->requestActivate();
 	log::log(MSG(info) << "Created Qt window with OpenGL context.");
 
 	// Scaling factor if highDPI

@@ -1,8 +1,9 @@
 // Copyright 2015-2017 the openage authors. See copying.md for legal info.
 
 import QtQuick 2.4
-import yay.sfttech.livereload 1.0
-import yay.sfttech.openage 1.0 as OA
+// Temporarily disabled custom modules for macOS testing
+// import yay.sfttech.livereload 1.0
+// import yay.sfttech.openage 1.0 as OA
 
 Item {
 	id: root
